@@ -73,3 +73,16 @@ Import this repo in Vercel using the Vite preset, project root at the repository
 - Progress is per browser. Separate people sharing one device should use separate browser profiles. Keep the last 800 attempt records and up to 500 IDs per collection. XP is derived from retained wins. A flag stays in the profile and does not notify a moderator.
 - English only. This build uses fixed difficulty bands and practice links. Future work includes authentication and automatic sync, localization of remaining interface strings, spaced repetition, more generators, moderation and optional AI-reviewed content. Add advanced 3D, creator tools and native distribution after validating the pilot.
 
+
+## Mindful welcome and launch desk
+
+First-time visitors can try an untimed math challenge, take an optional mindful pause and choose a practice category before opening the feed. The category prioritizes existing puzzles while retaining variety. Shared challenge links and render mode bypass onboarding; returning users resume directly. Clearing local site data resets the welcome choice. The preview challenge is not included in statistics.
+
+Create a reviewable cross-platform launch package (no external AI key or publishing credentials required):
+
+```sh
+npm run launch:prepare
+npm run launch:prepare -- --video=/absolute/path/to/demo.mp4 --url=https://brainscroll-play.vercel.app
+```
+
+The local launch desk validates the video stream using FFprobe when provided, records its fingerprint, and generates a strategy, storyboard, SEO metadata and distinct captions for Instagram, YouTube, TikTok, Facebook, LinkedIn and X in `exports/launch/`. Role-based drafting is deterministic, not autonomous AI agent execution. Review each draft, country/platform availability, account permissions, asset rights and video requirements before publishing. No posts are sent or scheduled.
