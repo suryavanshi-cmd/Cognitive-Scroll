@@ -6,12 +6,13 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/cache.mjs",
     "preview": "vite preview",
-    "test": "node --test tests/unit.mjs tests/api.mjs",
+    "test": "node --test tests/unit.mjs tests/api.mjs tests/launch.mjs",
     "test:e2e": "node tests/browser.mjs",
     "generate:puzzles": "node scripts/generate.mjs",
     "validate:content": "node scripts/generate.mjs --validate",
     "render:video": "node scripts/render.mjs",
-    "render:batch": "node scripts/render.mjs --batch"
+    "render:batch": "node scripts/render.mjs --batch",
+    "launch:prepare": "node scripts/launch.mjs"
   },
   "type": "module",
   "dependencies": {

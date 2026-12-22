@@ -39,6 +39,30 @@ try {
         await wait('.feed[data-index="' + i + '"] .scene');
       };
       await p.goto(url);
+      await wait(".welcome");
+      await shot("welcome");
+      await p.getByRole("button", { name: "25", exact: true }).click();
+      assert.match(
+        await p.locator(".welcome-feedback").innerText(),
+        /Try again/,
+      );
+      await p.getByRole("button", { name: "70", exact: true }).click();
+      assert.match(await p.locator(".welcome-feedback").innerText(), /Correct/);
+      await p.getByRole("button", { name: "Take a mindful pause" }).click();
+      await wait(".welcome-breathe");
+      await p.getByRole("button", { name: "End mindful pause" }).click();
+      if (name === "chromium") {
+        const violations = (
+          await new AxeBuilder({ page: p })
+            .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+            .analyze()
+        ).violations;
+        assert.deepEqual(
+          violations.map((v) => v.id),
+          [],
+        );
+      }
+      await p.getByRole("button", { name: "Start exploring" }).click();
       await wait(".answers");
       await p.waitForTimeout(530);
       console.log(
@@ -159,6 +183,7 @@ try {
         assert.equal((await metrics()).scenes, 1);
         await p.evaluate(() => localStorage.clear());
         await p.reload();
+        await p.getByRole("button", { name: "Skip to puzzles" }).click();
         await wait(".answers");
         await click(".timer");
         await p.waitForTimeout(350);

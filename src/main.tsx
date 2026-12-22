@@ -36,17 +36,32 @@ import {
 } from "./storage.ts";
 import { Panels } from "./Panels.tsx";
 import "./style.css";
+import { Welcome, readWelcome, WELCOME_KEY, type Goal } from "./Welcome.tsx";
 const params = new URLSearchParams(location.search);
 const shared = resolve(params.get("p") ?? "");
 const movie = params.has("render");
-const puzzles = deck(120);
-if (shared) puzzles[0] = shared;
+function practiceDeck(goal: Goal) {
+  const list = deck(120);
+  if (shared) {
+    const at = list.findIndex((p) => p.id === shared.id);
+    if (at > 0) list[at] = list[0];
+    list[0] = shared;
+    return list;
+  }
+  if (goal === "Mix it up") return list;
+  const preferred = list.filter((p) => p.category === goal);
+  const others = list.filter((p) => p.category !== goal);
+  return preferred
+    .flatMap((p, i) => [p, ...others.slice(i * 2, i * 2 + 2)])
+    .concat(others.slice(preferred.length * 2));
+}
 declare global {
   interface Window {
     seek: (ms: number) => void;
   }
 }
-function App() {
+function App({ goal }: { goal: Goal }) {
+  const [puzzles] = useState(() => practiceDeck(goal));
   const [s, update] = useState(load),
     [index, setIndex] = useState(0),
     [page, setPage] = useState(0),
@@ -351,7 +366,25 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+function Root() {
+  const [goal, setGoal] = useState<Goal | null>(() =>
+    movie || shared ? "Mix it up" : readWelcome(),
+  );
+  if (goal !== null) return <App goal={goal} />;
+  return (
+    <Welcome
+      onStart={(g) => {
+        try {
+          localStorage.setItem(WELCOME_KEY, g);
+        } catch {
+          /* session still works */
+        }
+        setGoal(g);
+      }}
+    />
+  );
+}
+createRoot(document.getElementById("root")!).render(<Root />);
 if (import.meta.env.PROD && !movie && "serviceWorker" in navigator)
   navigator.serviceWorker
     .register("/sw.js")
